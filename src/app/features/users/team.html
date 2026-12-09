@@ -1,0 +1,120 @@
+<div class="team-page">
+  <div class="card">
+    <div class="card-pad panel-header">
+      <div>
+        <h3>Team members</h3>
+        <span class="text-tertiary" style="font-size:12px">Manage who has access to your workspace</span>
+      </div>
+      <button class="btn btn-primary" (click)="openModal()">
+        <app-icon name="plus" style="--icon-size: 15px" />
+        Invite member
+      </button>
+    </div>
+
+    @if (loading()) {
+      <div class="card-pad" style="padding-top:0">
+        <div class="skeleton" style="height:48px;margin-bottom:8px"></div>
+        <div class="skeleton" style="height:48px"></div>
+      </div>
+    } @else if (users().length === 0) {
+      <div class="empty-state">
+        <div class="empty-icon"><app-icon name="users" style="--icon-size: 22px" /></div>
+        <h4>No team members yet</h4>
+        <p>Invite your colleagues to start collaborating.</p>
+      </div>
+    } @else {
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Email</th>
+              <th>Role</th>
+              <th>Status</th>
+              <th>Joined</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (user of users(); track user.id) {
+              <tr>
+                <td>
+                  <div class="flex items-center gap-2">
+                    <span class="mini-avatar">{{ user.email.slice(0, 2).toUpperCase() }}</span>
+                    {{ user.email }}
+                  </div>
+                </td>
+                <td>
+                  <span class="badge" [class]="user.role === 'ADMIN' ? 'badge-info' : 'badge-neutral'">{{ user.role }}</span>
+                </td>
+                <td>
+                  <span class="badge" [class]="user.enabled ? 'badge-success' : 'badge-neutral'">
+                    {{ user.enabled ? 'Active' : 'Disabled' }}
+                  </span>
+                </td>
+                <td class="text-secondary">{{ user.createdAt | date: 'MMM d, y' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </div>
+</div>
+
+@if (modalOpen()) {
+  <div class="modal-backdrop" (click)="closeModal()">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h3>Invite a team member</h3>
+        <button class="btn-icon" style="width:28px;height:28px" (click)="closeModal()">
+          <app-icon name="close" style="--icon-size: 14px" />
+        </button>
+      </div>
+      <form [formGroup]="form" (ngSubmit)="submit()">
+        <div class="modal-body flex-col gap-4">
+          @if (errorMessage()) {
+            <div class="form-alert">
+              <app-icon name="alert-circle" style="--icon-size: 14px" />
+              <span>{{ errorMessage() }}</span>
+            </div>
+          }
+
+          <div class="field">
+            <label class="field-label" for="inviteEmail">Email</label>
+            <input id="inviteEmail" class="input" type="email" formControlName="email" placeholder="colleague@company.com" />
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="inviteRole">Role</label>
+            <select id="inviteRole" class="select" formControlName="role">
+              @for (role of roles; track role) {
+                <option [value]="role">{{ role }}</option>
+              }
+            </select>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="invitePassword">Temporary password</label>
+            <input
+              id="invitePassword"
+              class="input"
+              type="text"
+              formControlName="temporaryPassword"
+              placeholder="At least 8 characters"
+            />
+            <span class="field-hint">Share this with them so they can log in and change it.</span>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" (click)="closeModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary" [disabled]="submitting()">
+            @if (submitting()) {
+              <span class="spinner"></span>
+            } @else {
+              Send invite
+            }
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}

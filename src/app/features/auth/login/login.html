@@ -1,0 +1,71 @@
+@if (showSplash()) {
+  <app-splash-screen />
+}
+
+<div class="auth-card">
+<div class="auth-form-header">
+  <h2>Welcome back</h2>
+  <p>Log in to your workspace to continue.</p>
+</div>
+
+@if (errorMessage()) {
+  <div class="form-alert">
+    <app-icon name="alert-circle" style="--icon-size: 15px" />
+    <span>{{ errorMessage() }}</span>
+  </div>
+}
+
+<form [formGroup]="form" (ngSubmit)="submit()" class="flex-col gap-4">
+  <div class="field">
+    <label class="field-label" for="email">Email</label>
+    <div class="input-icon-wrap">
+      <span class="input-icon"><app-icon name="mail" style="--icon-size: 15px" /></span>
+      <input
+        id="email"
+        class="input"
+        type="email"
+        formControlName="email"
+        placeholder="you@company.com"
+        autocomplete="email"
+        [class.has-error]="form.controls.email.invalid && form.controls.email.touched"
+      />
+    </div>
+    @if (form.controls.email.invalid && form.controls.email.touched) {
+      <span class="field-error">Enter a valid email address.</span>
+    }
+  </div>
+
+  <div class="field">
+    <label class="field-label" for="password">Password</label>
+    <div class="input-icon-wrap">
+      <span class="input-icon"><app-icon name="lock" style="--icon-size: 15px" /></span>
+      <input
+        id="password"
+        class="input"
+        [type]="showPassword() ? 'text' : 'password'"
+        formControlName="password"
+        placeholder="••••••••"
+        autocomplete="current-password"
+        style="padding-right: 38px"
+        [class.has-error]="form.controls.password.invalid && form.controls.password.touched"
+      />
+      <button type="button" class="toggle-visibility" (click)="togglePassword()" tabindex="-1">
+        <app-icon [name]="showPassword() ? 'eye-off' : 'eye'" style="--icon-size: 15px" />
+      </button>
+    </div>
+  </div>
+
+  <button type="submit" class="btn btn-primary btn-block" [disabled]="loading()" style="height:44px; margin-top: 4px">
+    @if (loading()) {
+      <span class="spinner"></span>
+    } @else {
+      <span>Log in</span>
+    }
+  </button>
+</form>
+
+<p class="switch-link">
+  Don't have a workspace yet?
+  <a routerLink="/register">Create one</a>
+</p>
+</div>

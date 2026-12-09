@@ -1,0 +1,92 @@
+@if (showSplash()) {
+  <app-splash-screen />
+}
+
+<div class="auth-card">
+<div class="auth-form-header">
+  <h2>Create your workspace</h2>
+  <p>Set up a private AI assistant for your company's documents.</p>
+</div>
+
+@if (errorMessage()) {
+  <div class="form-alert">
+    <app-icon name="alert-circle" style="--icon-size: 15px" />
+    <span>{{ errorMessage() }}</span>
+  </div>
+}
+
+<form [formGroup]="form" (ngSubmit)="submit()" class="flex-col gap-4">
+  <div class="field">
+    <label class="field-label" for="companyName">Company name</label>
+    <div class="input-icon-wrap">
+      <span class="input-icon"><app-icon name="building" style="--icon-size: 15px" /></span>
+      <input
+        id="companyName"
+        class="input"
+        type="text"
+        formControlName="companyName"
+        placeholder="Acme Inc."
+        [class.has-error]="form.controls.companyName.invalid && form.controls.companyName.touched"
+      />
+    </div>
+    @if (form.controls.companyName.invalid && form.controls.companyName.touched) {
+      <span class="field-error">Company name is required.</span>
+    }
+  </div>
+
+  <div class="field">
+    <label class="field-label" for="email">Work email</label>
+    <div class="input-icon-wrap">
+      <span class="input-icon"><app-icon name="mail" style="--icon-size: 15px" /></span>
+      <input
+        id="email"
+        class="input"
+        type="email"
+        formControlName="email"
+        placeholder="you@company.com"
+        autocomplete="email"
+        [class.has-error]="form.controls.email.invalid && form.controls.email.touched"
+      />
+    </div>
+    @if (form.controls.email.invalid && form.controls.email.touched) {
+      <span class="field-error">Enter a valid email address.</span>
+    }
+  </div>
+
+  <div class="field">
+    <label class="field-label" for="password">Password</label>
+    <div class="input-icon-wrap">
+      <span class="input-icon"><app-icon name="lock" style="--icon-size: 15px" /></span>
+      <input
+        id="password"
+        class="input"
+        [type]="showPassword() ? 'text' : 'password'"
+        formControlName="password"
+        placeholder="At least 8 characters"
+        autocomplete="new-password"
+        style="padding-right: 38px"
+        [class.has-error]="form.controls.password.invalid && form.controls.password.touched"
+      />
+      <button type="button" class="toggle-visibility" (click)="togglePassword()" tabindex="-1">
+        <app-icon [name]="showPassword() ? 'eye-off' : 'eye'" style="--icon-size: 15px" />
+      </button>
+    </div>
+    @if (form.controls.password.invalid && form.controls.password.touched) {
+      <span class="field-error">Password must be at least 8 characters.</span>
+    }
+  </div>
+
+  <button type="submit" class="btn btn-primary btn-block" [disabled]="loading()" style="height:44px; margin-top: 4px">
+    @if (loading()) {
+      <span class="spinner"></span>
+    } @else {
+      <span>Create workspace</span>
+    }
+  </button>
+</form>
+
+<p class="switch-link">
+  Already have a workspace?
+  <a routerLink="/login">Log in</a>
+</p>
+</div>

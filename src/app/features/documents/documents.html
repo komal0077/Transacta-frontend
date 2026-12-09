@@ -1,0 +1,142 @@
+<div class="docs-page">
+  @if (isAdmin()) {
+    <div
+      class="dropzone"
+      [class.drag-over]="dragOver()"
+      (dragover)="onDragOver($event)"
+      (dragleave)="onDragLeave()"
+      (drop)="onDrop($event)"
+    >
+      <div class="dropzone-icon"><app-icon name="upload" style="--icon-size: 22px" /></div>
+      <h3>Drag &amp; drop files here</h3>
+      <p>or click to browse — PDF, DOCX or TXT, up to 20MB</p>
+      <label class="btn btn-primary">
+        <app-icon name="plus" style="--icon-size: 15px" />
+        Choose files
+        <input type="file" multiple accept=".pdf,.docx,.txt" (change)="onFileSelected($event)" hidden />
+      </label>
+    </div>
+
+    @if (uploads().length > 0) {
+      <div class="upload-list">
+        @for (u of uploads(); track u.id) {
+          <div class="upload-item" [class.has-error]="u.error">
+            <app-icon name="file" style="--icon-size: 16px" />
+            <div class="upload-info">
+              <span class="upload-name">{{ u.filename }}</span>
+              @if (u.error) {
+                <span class="upload-error">{{ u.error }}</span>
+              } @else {
+                <div class="progress-track">
+                  <div class="progress-fill" [style.width.%]="u.progress"></div>
+                </div>
+              }
+            </div>
+            @if (!u.error) {
+              <span class="upload-pct">{{ u.progress }}%</span>
+            }
+          </div>
+        }
+      </div>
+    }
+  }
+
+  <div class="card">
+    <div class="card-pad panel-header">
+      <h3>All documents</h3>
+      <button class="btn btn-ghost btn-sm" (click)="load()">
+        <app-icon name="refresh" style="--icon-size: 14px" />
+        Refresh
+      </button>
+    </div>
+
+    @if (loading()) {
+      <div class="card-pad" style="padding-top:0">
+        <div class="skeleton" style="height:48px;margin-bottom:8px"></div>
+        <div class="skeleton" style="height:48px;margin-bottom:8px"></div>
+        <div class="skeleton" style="height:48px"></div>
+      </div>
+    } @else if (documents().length === 0) {
+      <div class="empty-state">
+        <div class="empty-icon"><app-icon name="file" style="--icon-size: 22px" /></div>
+        <h4>No documents yet</h4>
+        <p>{{ isAdmin() ? 'Upload your first document above to start building your knowledge base.' : 'Your tenant admin hasn\'t uploaded any documents yet.' }}</p>
+      </div>
+    } @else {
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Filename</th>
+              <th>Type</th>
+              <th>Size</th>
+              <th>Status</th>
+              <th>Uploaded</th>
+              @if (isAdmin()) { <th></th> }
+            </tr>
+          </thead>
+          <tbody>
+            @for (doc of documents(); track doc.id) {
+              <tr
+                class="doc-row"
+                [class.openable]="doc.status === 'READY'"
+                [title]="doc.status === 'READY' ? 'Open ' + doc.filename : ''"
+                (click)="openDocument(doc)"
+              >
+                <td>
+                  <div class="flex items-center gap-2">
+                    @if (openingDocumentId() === doc.id) {
+                      <span class="spinner" style="width:15px;height:15px;border-width:2px"></span>
+                    } @else {
+                      <app-icon name="file" style="--icon-size: 15px" />
+                    }
+                    <span>{{ doc.filename }}</span>
+                  </div>
+                  @if (doc.status === 'FAILED' && doc.errorMessage) {
+                    <div class="error-note">{{ doc.errorMessage }}</div>
+                  }
+                </td>
+                <td class="text-secondary mono" style="font-size:12px">{{ doc.contentType }}</td>
+                <td class="text-secondary">{{ doc.sizeBytes | fileSize }}</td>
+                <td><app-status-badge [status]="doc.status" /></td>
+                <td class="text-secondary">{{ doc.createdAt | date: 'MMM d, y, h:mm a' }}</td>
+                @if (isAdmin()) {
+                  <td>
+                    <button
+                      class="btn-icon"
+                      style="width:30px;height:30px"
+                      (click)="$event.stopPropagation(); askDelete(doc.id)"
+                      [disabled]="deletingId() === doc.id"
+                      aria-label="Delete document"
+                    >
+                      <app-icon name="trash" style="--icon-size: 14px" />
+                    </button>
+                  </td>
+                }
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </div>
+</div>
+
+@if (confirmDeleteId() !== null) {
+  <div class="modal-backdrop" (click)="cancelDelete()">
+    <div class="modal" (click)="$event.stopPropagation()" style="max-width: 400px">
+      <div class="modal-header">
+        <h3>Delete document?</h3>
+      </div>
+      <div class="modal-body">
+        <p class="text-secondary" style="font-size:13.5px">
+          This permanently removes the file and all of its embedded chunks from the knowledge base. This cannot be undone.
+        </p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" (click)="cancelDelete()">Cancel</button>
+        <button class="btn btn-danger" (click)="confirmDelete()">Delete</button>
+      </div>
+    </div>
+  </div>
+}

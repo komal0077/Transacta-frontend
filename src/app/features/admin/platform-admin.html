@@ -1,0 +1,67 @@
+<div class="admin-page">
+  <div class="stat-grid">
+    <div class="card card-pad mini-stat">
+      <app-icon name="building" style="--icon-size: 18px" />
+      <div><span class="mini-value">{{ totalTenants() }}</span><span class="mini-label">Tenants</span></div>
+    </div>
+    <div class="card card-pad mini-stat">
+      <app-icon name="users" style="--icon-size: 18px" />
+      <div><span class="mini-value">{{ totalUsers() }}</span><span class="mini-label">Total users</span></div>
+    </div>
+    <div class="card card-pad mini-stat">
+      <app-icon name="documents" style="--icon-size: 18px" />
+      <div><span class="mini-value">{{ totalDocuments() }}</span><span class="mini-label">Total documents</span></div>
+    </div>
+    <div class="card card-pad mini-stat">
+      <app-icon name="sparkle" style="--icon-size: 18px" />
+      <div><span class="mini-value">{{ proTenants() }}</span><span class="mini-label">Pro tenants</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-pad panel-header">
+      <h3>All tenants</h3>
+    </div>
+
+    @if (loading()) {
+      <div class="card-pad" style="padding-top:0">
+        <div class="skeleton" style="height:48px;margin-bottom:8px"></div>
+        <div class="skeleton" style="height:48px"></div>
+      </div>
+    } @else if (tenants().length === 0) {
+      <div class="empty-state">
+        <div class="empty-icon"><app-icon name="building" style="--icon-size: 22px" /></div>
+        <h4>No tenants yet</h4>
+      </div>
+    } @else {
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Company</th>
+              <th>Slug</th>
+              <th>Plan</th>
+              <th>Status</th>
+              <th>Users</th>
+              <th>Documents</th>
+              <th>Created</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (tenant of tenants(); track tenant.id) {
+              <tr>
+                <td>{{ tenant.name }}</td>
+                <td class="text-secondary mono" style="font-size:12px">{{ tenant.slug }}</td>
+                <td><span class="badge" [class]="tenant.plan === 'PRO' ? 'badge-info' : 'badge-neutral'">{{ tenant.plan }}</span></td>
+                <td><span class="badge badge-success">{{ tenant.status }}</span></td>
+                <td class="text-secondary">{{ tenant.userCount }}</td>
+                <td class="text-secondary">{{ tenant.documentCount }}</td>
+                <td class="text-secondary">{{ tenant.createdAt | date: 'MMM d, y' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </div>
+</div>

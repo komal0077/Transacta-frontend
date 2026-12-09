@@ -1,0 +1,33 @@
+.admin-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  max-width: var(--content-max-width);
+  margin: 0 auto;
+}
+
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--space-4);
+}
+
+.mini-stat {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  color: var(--accent-400);
+}
+
+.mini-value {
+  display: block;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.mini-label {
+  display: block;
+  font-size: 11.5px;
+  color: var(--text-tertiary);
+}

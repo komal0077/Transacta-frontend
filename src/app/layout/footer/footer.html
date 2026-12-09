@@ -1,0 +1,94 @@
+<footer class="app-footer">
+  <div class="footer-glow" aria-hidden="true"></div>
+
+  <div class="footer-inner">
+    <div class="footer-grid">
+      <div class="footer-col footer-col-brand">
+        <div class="footer-brand">
+          <div class="brand-mark">
+            <app-icon name="sparkle" style="--icon-size: 18px" />
+          </div>
+          <span class="brand-name">Transacta</span>
+        </div>
+        <p class="brand-desc">
+          Give every team member a private AI assistant that only ever answers from your
+          company's own documents — with citations, every time.
+        </p>
+        <div class="footer-social">
+          <a href="https://github.com/komal0077" class="social-btn" aria-label="GitHub" target="_blank" rel="noopener">
+            <app-icon name="github" style="--icon-size: 16px" />
+          </a>
+          <a href="https://www.linkedin.com/in/komal-chaudhary-463745220/" class="social-btn" aria-label="LinkedIn" target="_blank" rel="noopener">
+            <app-icon name="linkedin" style="--icon-size: 16px" />
+          </a>
+        </div>
+      </div>
+
+      <nav class="footer-col" aria-label="Product">
+        <h4 class="col-title">Product</h4>
+        <a href="#" class="footer-link">Dashboard</a>
+        <a href="#" class="footer-link">Document Search</a>
+        <a href="#" class="footer-link">AI Chat</a>
+        <a href="#" class="footer-link">Analytics</a>
+        <a href="#" class="footer-link">API &amp; Widget</a>
+      </nav>
+
+      <nav class="footer-col" aria-label="Resources">
+        <h4 class="col-title">Resources</h4>
+        <a href="#" class="footer-link">Documentation</a>
+        <a href="#" class="footer-link">Blog</a>
+        <a href="#" class="footer-link">Guides</a>
+        <a href="#" class="footer-link">Changelog</a>
+        <a href="#" class="footer-link">Status</a>
+      </nav>
+
+      <nav class="footer-col" aria-label="Company">
+        <h4 class="col-title">Company</h4>
+        <a href="#" class="footer-link">About</a>
+        <a href="#" class="footer-link">Careers</a>
+        <a href="#" class="footer-link">Contact</a>
+        <a href="#" class="footer-link">Privacy</a>
+        <a href="#" class="footer-link">Terms of Service</a>
+      </nav>
+
+      <div class="footer-col footer-col-news">
+        <h4 class="col-title">Subscribe to our newsletter</h4>
+        <form class="newsletter-form" (submit)="$event.preventDefault()">
+          <input
+            class="newsletter-input"
+            type="email"
+            placeholder="you&#64;company.com"
+            aria-label="Email address"
+          />
+          <button type="submit" class="newsletter-btn" aria-label="Subscribe">
+            <app-icon name="arrow-up" style="--icon-size: 15px" class="rotate-icon" />
+          </button>
+        </form>
+        <p class="newsletter-hint">Product news, once a month. Unsubscribe anytime.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-art" aria-hidden="true">
+    <svg class="hands-art" viewBox="0 0 1200 420" preserveAspectRatio="xMidYMax slice" fill="none">
+      <defs>
+        <linearGradient id="footer-hand-gradient" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="var(--accent-400)" />
+          <stop offset="100%" stop-color="#7c3aed" />
+        </linearGradient>
+      </defs>
+      <path class="hand hand-left" d="M40 300 C 140 260, 230 230, 330 180 C 390 150, 430 120, 470 95 C 490 83, 500 90, 492 108 C 478 138, 448 168, 410 198 C 360 236, 300 262, 230 288 C 170 310, 100 322, 40 326 Z"/>
+      <path class="finger finger-left" d="M470 95 C 500 78, 530 72, 552 80 C 560 84, 558 94, 548 100 C 522 114, 496 112, 476 104 Z"/>
+      <path class="hand hand-right" d="M1160 260 C 1070 220, 985 185, 900 150 C 840 125, 795 108, 752 96 C 728 90, 718 100, 730 116 C 752 144, 788 168, 832 190 C 888 218, 952 240, 1020 258 C 1080 274, 1125 280, 1160 282 Z"/>
+      <path class="finger finger-right" d="M752 96 C 724 82, 696 78, 676 88 C 668 92, 671 102, 681 107 C 705 118, 730 114, 749 104 Z"/>
+    </svg>
+    <span class="wordmark">Transacta</span>
+  </div>
+
+  <div class="footer-bottom">
+    <p class="footer-copy">&copy; {{ year }} Transacta Knowledge Platform. All rights reserved.</p>
+    <p class="footer-made">
+      Made with <app-icon name="heart" style="--icon-size: 12px" class="heart-icon" /> for curious teams
+    </p>
+  </div>
+</footer>

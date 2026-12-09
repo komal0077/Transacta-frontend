@@ -1,0 +1,186 @@
+<div class="chat-page">
+  <aside class="sessions-panel">
+    <button class="btn btn-primary btn-block" (click)="startNewChat()">
+      <app-icon name="plus" style="--icon-size: 15px" />
+      New chat
+    </button>
+
+    <div class="sessions-list">
+      @if (sessionsLoading()) {
+        <div class="skeleton" style="height:40px;margin-bottom:8px"></div>
+        <div class="skeleton" style="height:40px;margin-bottom:8px"></div>
+      } @else if (sessions().length === 0) {
+        <p class="empty-hint">No conversations yet. Ask your first question to get started.</p>
+      } @else {
+        @for (session of sessions(); track session.id) {
+          <button
+            class="session-item"
+            [class.active]="activeSessionId() === session.id"
+            (click)="openSession(session)"
+          >
+            <app-icon name="chat" style="--icon-size: 14px" />
+            <span>{{ session.title || 'New conversation' }}</span>
+          </button>
+        }
+      }
+    </div>
+  </aside>
+
+  <section class="conversation-panel">
+    <div class="scope-bar">
+      <div class="doc-picker">
+        <button class="scope-trigger" (click)="toggleDocPicker()">
+          <app-icon name="file" style="--icon-size: 14px" />
+          <span class="scope-label">
+            {{ selectedDocument() ? selectedDocument()!.filename : 'All documents' }}
+          </span>
+          <app-icon name="chevron-down" style="--icon-size: 13px" />
+        </button>
+
+        @if (docPickerOpen()) {
+          <div class="scope-dropdown">
+            <button class="scope-option" [class.active]="selectedDocumentId() === null" (click)="selectDocument(null)">
+              <app-icon name="globe" style="--icon-size: 14px" />
+              <span>All documents</span>
+            </button>
+
+            <div class="scope-divider"></div>
+
+            @if (documentsLoading()) {
+              <div class="scope-empty">Loading documents…</div>
+            } @else if (readyDocuments().length === 0) {
+              <div class="scope-empty">No documents ready yet.</div>
+            } @else {
+              @for (doc of readyDocuments(); track doc.id) {
+                <button
+                  class="scope-option"
+                  [class.active]="selectedDocumentId() === doc.id"
+                  (click)="selectDocument(doc.id)"
+                >
+                  <app-icon name="file" style="--icon-size: 14px" />
+                  <span class="scope-option-name">{{ doc.filename }}</span>
+                  @if (selectedDocumentId() === doc.id) {
+                    <app-icon name="check" style="--icon-size: 13px" />
+                  }
+                </button>
+              }
+            }
+
+            <div class="scope-divider"></div>
+
+            <label class="scope-option scope-upload" [class.disabled]="uploadingDoc()">
+              @if (uploadingDoc()) {
+                <span class="spinner" style="width:14px;height:14px;border-width:2px"></span>
+                <span>Uploading… {{ uploadProgress() }}%</span>
+              } @else {
+                <app-icon name="upload" style="--icon-size: 14px" />
+                <span>Upload a document</span>
+              }
+              <input
+                type="file"
+                accept=".pdf,.docx,.txt"
+                hidden
+                [disabled]="uploadingDoc()"
+                (change)="onDocumentFileSelected($event)"
+              />
+            </label>
+          </div>
+        }
+      </div>
+
+      @if (selectedDocument()) {
+        <span class="scope-hint">Answers are limited to this document only.</span>
+      }
+    </div>
+
+    @if (docPickerOpen()) {
+      <div class="scope-backdrop" (click)="closeDocPicker()"></div>
+    }
+
+    <div class="messages-scroll">
+      @if (loadingMessages()) {
+        <div class="loading-messages">
+          <span class="spinner"></span>
+        </div>
+      } @else if (messages().length === 0) {
+        <div class="empty-state" style="height:100%; justify-content:center">
+          <div class="empty-icon"><app-icon name="sparkle" style="--icon-size: 24px" /></div>
+          <h4>Ask anything about your documents</h4>
+          <p>Answers are generated only from your tenant's uploaded documents, with citations you can verify.</p>
+        </div>
+      } @else {
+        @for (msg of messages(); track msg.id) {
+          <div class="message-row" [class.from-user]="msg.role === 'USER'">
+            <div class="avatar" [class.assistant]="msg.role === 'ASSISTANT'">
+              @if (msg.role === 'ASSISTANT') {
+                <app-icon name="sparkle" style="--icon-size: 14px" />
+              } @else {
+                <span>You</span>
+              }
+            </div>
+            <div class="message-bubble">
+              @if (msg.role === 'ASSISTANT') {
+                <app-markdown-view [content]="msg.content" />
+                @if (msg.streaming) {<span class="caret">▍</span>}
+              } @else {
+                <p class="message-text">{{ msg.content }}</p>
+              }
+
+              @if (msg.sources.length > 0) {
+                <div class="sources-row">
+                  @for (src of msg.sources; track src.documentId + src.snippet) {
+                    <span class="source-chip" [title]="src.snippet">
+                      <app-icon name="file" style="--icon-size: 11px" />
+                      {{ src.filename }}
+                    </span>
+                  }
+                </div>
+              }
+
+              @if (msg.role === 'ASSISTANT' && !msg.streaming && isPersisted(msg.id)) {
+                <div class="feedback-row">
+                  <button
+                    class="feedback-btn"
+                    [class.active]="msg.feedback === 'UP'"
+                    (click)="giveFeedback(msg, 'UP')"
+                    aria-label="Good answer"
+                  >
+                    <app-icon name="thumbs-up" style="--icon-size: 13px" />
+                  </button>
+                  <button
+                    class="feedback-btn"
+                    [class.active]="msg.feedback === 'DOWN'"
+                    (click)="giveFeedback(msg, 'DOWN')"
+                    aria-label="Bad answer"
+                  >
+                    <app-icon name="thumbs-down" style="--icon-size: 13px" />
+                  </button>
+                </div>
+              }
+            </div>
+          </div>
+        }
+      }
+      <div #scrollAnchor></div>
+    </div>
+
+    <div class="composer">
+      <textarea
+        #composerInput
+        class="composer-input"
+        placeholder="Ask a question about your documents..."
+        rows="1"
+        [ngModel]="question()"
+        (ngModelChange)="question.set($event)"
+        (keydown)="onComposerKeydown($event)"
+      ></textarea>
+      <button class="btn btn-primary send-btn" (click)="send()" [disabled]="sending() || !question().trim()">
+        @if (sending()) {
+          <span class="spinner" style="width:15px;height:15px;border-width:2px"></span>
+        } @else {
+          <app-icon name="send" style="--icon-size: 15px" />
+        }
+      </button>
+    </div>
+  </section>
+</div>

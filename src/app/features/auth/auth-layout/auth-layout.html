@@ -1,0 +1,67 @@
+<div class="auth-page">
+  <div class="auth-side">
+    <div class="floaters" aria-hidden="true">
+      <span class="floater f1"></span>
+      <span class="floater f2"></span>
+      <span class="floater f3"></span>
+      <span class="floater f4"></span>
+      <span class="floater f5"></span>
+      <span class="floater f6"></span>
+    </div>
+
+    <div class="side-content">
+      <div class="brand-mark">
+        <app-icon name="sparkle" style="--icon-size: 22px" />
+      </div>
+      <h1>Transacta Knowledge Platform</h1>
+      <p>Give every team member a private AI assistant that only ever answers from your company's own documents — with citations, every time.</p>
+
+      <ul class="feature-list">
+        <li style="--delay: 0">
+          <app-icon name="check-circle" style="--icon-size: 16px" />
+          <span>Retrieval-augmented answers with source citations</span>
+        </li>
+        <li style="--delay: 1">
+          <app-icon name="check-circle" style="--icon-size: 16px" />
+          <span>Strict tenant isolation — your data never leaves your workspace</span>
+        </li>
+        <li style="--delay: 2">
+          <app-icon name="check-circle" style="--icon-size: 16px" />
+          <span>API keys &amp; an embeddable widget for your own website</span>
+        </li>
+      </ul>
+    </div>
+
+    <div class="glow glow-1"></div>
+    <div class="glow glow-2"></div>
+    <div class="grid-overlay"></div>
+  </div>
+
+  <div class="auth-form-side">
+    <div class="form-floaters" aria-hidden="true">
+      <span class="dot d1"></span>
+      <span class="dot d2"></span>
+      <span class="dot d3"></span>
+    </div>
+    <div class="auth-form-wrap">
+      <div class="mobile-brand">
+        <div class="brand-mark">
+          <app-icon name="sparkle" style="--icon-size: 18px" />
+        </div>
+        <span>Transacta</span>
+      </div>
+      <router-outlet />
+
+      <div class="auth-footer">
+        <p>&copy; {{ year }} Transacta Knowledge Platform</p>
+        <div class="auth-footer-links">
+          <a href="#">Privacy</a>
+          <span class="sep">&middot;</span>
+          <a href="#">Terms</a>
+          <span class="sep">&middot;</span>
+          <a href="#">Support</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

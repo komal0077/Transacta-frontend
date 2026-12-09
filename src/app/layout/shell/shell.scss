@@ -1,0 +1,57 @@
+:host {
+  display: block;
+  height: 100vh;
+  overflow: hidden;
+}
+
+.shell {
+  display: flex;
+  height: 100%;
+}
+
+.sidebar-slot {
+  flex-shrink: 0;
+
+  @media (max-width: 959px) {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    z-index: 50;
+    transform: translateX(-100%);
+    transition: transform var(--duration-slow) var(--ease-standard);
+
+    &.mobile-open {
+      transform: translateX(0);
+      box-shadow: var(--shadow-lg);
+    }
+  }
+}
+
+.mobile-backdrop {
+  position: fixed;
+  inset: 0;
+  background: var(--bg-overlay);
+  z-index: 40;
+
+  @media (min-width: 960px) {
+    display: none;
+  }
+}
+
+.main-col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.content {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--space-6);
+
+  @media (max-width: 640px) {
+    padding: var(--space-4);
+  }
+}

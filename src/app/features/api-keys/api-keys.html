@@ -1,0 +1,197 @@
+<div class="keys-page">
+  <div class="card">
+    <div class="card-pad panel-header">
+      <div>
+        <h3>API keys</h3>
+        <span class="text-tertiary" style="font-size:12px">For embeddable widgets and server-to-server access</span>
+      </div>
+      <button class="btn btn-primary" (click)="openCreateModal()">
+        <app-icon name="plus" style="--icon-size: 15px" />
+        Create key
+      </button>
+    </div>
+
+    @if (loading()) {
+      <div class="card-pad" style="padding-top:0">
+        <div class="skeleton" style="height:48px;margin-bottom:8px"></div>
+        <div class="skeleton" style="height:48px"></div>
+      </div>
+    } @else if (keys().length === 0) {
+      <div class="empty-state">
+        <div class="empty-icon"><app-icon name="key" style="--icon-size: 22px" /></div>
+        <h4>No API keys yet</h4>
+        <p>Create one to connect the embeddable widget or call the assistant from your own backend.</p>
+      </div>
+    } @else {
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Key</th>
+              <th>Allowed domains</th>
+              <th>Status</th>
+              <th>Last used</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (key of keys(); track key.id) {
+              <tr>
+                <td>{{ key.name }}</td>
+                <td class="mono text-secondary">{{ key.keyPrefix }}••••••••</td>
+                <td class="text-secondary">
+                  @if (key.allowedDomains.length === 0) {
+                    <span class="badge badge-neutral">Any origin</span>
+                  } @else {
+                    <div class="flex gap-1" style="flex-wrap:wrap">
+                      @for (d of key.allowedDomains; track d) {
+                        <span class="badge badge-info">{{ d }}</span>
+                      }
+                    </div>
+                  }
+                </td>
+                <td>
+                  <span class="badge" [class]="key.revoked ? 'badge-danger' : 'badge-success'">
+                    {{ key.revoked ? 'Revoked' : 'Active' }}
+                  </span>
+                </td>
+                <td class="text-secondary">{{ key.lastUsedAt ? (key.lastUsedAt | date: 'MMM d, h:mm a') : 'Never' }}</td>
+                <td>
+                  <div class="row-actions">
+                    <button class="btn-icon" style="width:30px;height:30px" (click)="toggleUsage(key.id)" aria-label="View usage">
+                      <app-icon name="analytics" style="--icon-size: 14px" />
+                    </button>
+                    @if (!key.revoked) {
+                      <button class="btn-icon" style="width:30px;height:30px" (click)="askRevoke(key.id)" aria-label="Revoke key">
+                        <app-icon name="trash" style="--icon-size: 14px" />
+                      </button>
+                    }
+                  </div>
+                </td>
+              </tr>
+              @if (usagePanelKeyId() === key.id) {
+                <tr class="usage-row">
+                  <td colspan="6">
+                    @if (usageLoading()) {
+                      <div class="spinner"></div>
+                    } @else if (usageData()) {
+                      <div class="usage-stats">
+                        <div>
+                          <span class="text-tertiary">Requests (24h)</span>
+                          <strong>{{ usageData()!.requestsLast24h }}</strong>
+                        </div>
+                        <div>
+                          <span class="text-tertiary">Errors (24h)</span>
+                          <strong>{{ usageData()!.errorsLast24h }}</strong>
+                        </div>
+                        <div>
+                          <span class="text-tertiary">Rate limit</span>
+                          <strong>{{ usageData()!.rateLimitPerMinute }}/min</strong>
+                        </div>
+                      </div>
+                    }
+                  </td>
+                </tr>
+              }
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </div>
+
+  <div class="card card-pad widget-card">
+    <div class="panel-header">
+      <h3>Embed the chat widget</h3>
+    </div>
+    <p class="text-secondary" style="font-size:13px; margin-bottom: var(--space-4)">
+      Create an API key above, then paste a snippet like this into your website to add a floating assistant that answers from your documents.
+    </p>
+    <pre class="code-block">&lt;script
+  src="https://your-domain.com/widget.js"
+  data-api-key="YOUR_API_KEY"&gt;&lt;/script&gt;</pre>
+  </div>
+</div>
+
+@if (createModalOpen()) {
+  <div class="modal-backdrop" (click)="closeCreateModal()">
+    <div class="modal" (click)="$event.stopPropagation()">
+      @if (!createdKey()) {
+        <div class="modal-header">
+          <h3>Create API key</h3>
+          <button class="btn-icon" style="width:28px;height:28px" (click)="closeCreateModal()">
+            <app-icon name="close" style="--icon-size: 14px" />
+          </button>
+        </div>
+        <form [formGroup]="form" (ngSubmit)="submit()">
+          <div class="modal-body flex-col gap-4">
+            @if (errorMessage()) {
+              <div class="form-alert">
+                <app-icon name="alert-circle" style="--icon-size: 14px" />
+                <span>{{ errorMessage() }}</span>
+              </div>
+            }
+            <div class="field">
+              <label class="field-label" for="keyName">Name</label>
+              <input id="keyName" class="input" type="text" formControlName="name" placeholder="Website widget" />
+            </div>
+            <div class="field">
+              <label class="field-label" for="keyDomains">Allowed domains (optional)</label>
+              <input id="keyDomains" class="input" type="text" formControlName="allowedDomains" placeholder="example.com, app.example.com" />
+              <span class="field-hint">Comma-separated. Leave empty to allow any origin.</span>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" (click)="closeCreateModal()">Cancel</button>
+            <button type="submit" class="btn btn-primary" [disabled]="submitting()">
+              @if (submitting()) {
+                <span class="spinner"></span>
+              } @else {
+                Create key
+              }
+            </button>
+          </div>
+        </form>
+      } @else {
+        <div class="modal-header">
+          <h3>Key created</h3>
+        </div>
+        <div class="modal-body flex-col gap-4">
+          <div class="form-alert warning">
+            <app-icon name="alert-circle" style="--icon-size: 14px" />
+            <span>Copy this key now — it will never be shown again.</span>
+          </div>
+          <div class="raw-key-box">
+            <span class="mono">{{ createdKey()!.apiKey }}</span>
+            <button class="btn-icon" style="width:30px;height:30px" (click)="copyKey()">
+              <app-icon [name]="copied() ? 'check' : 'copy'" style="--icon-size: 14px" />
+            </button>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-primary" (click)="closeCreateModal()">Done</button>
+        </div>
+      }
+    </div>
+  </div>
+}
+
+@if (revokeTargetId() !== null) {
+  <div class="modal-backdrop" (click)="cancelRevoke()">
+    <div class="modal" (click)="$event.stopPropagation()" style="max-width:400px">
+      <div class="modal-header">
+        <h3>Revoke API key?</h3>
+      </div>
+      <div class="modal-body">
+        <p class="text-secondary" style="font-size:13.5px">
+          Any widget or integration using this key will stop working immediately.
+        </p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" (click)="cancelRevoke()">Cancel</button>
+        <button class="btn btn-danger" (click)="confirmRevoke()" [disabled]="revoking()">Revoke</button>
+      </div>
+    </div>
+  </div>
+}

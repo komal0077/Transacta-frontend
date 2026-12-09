@@ -1,0 +1,78 @@
+@if (loading()) {
+  <div class="skeleton" style="height:240px"></div>
+} @else if (usage()) {
+  <div class="settings-page">
+    <div class="card card-pad">
+      <div class="panel-header">
+        <h3>Usage this period</h3>
+      </div>
+
+      <div class="usage-grid">
+        <div class="usage-item">
+          <div class="usage-head">
+            <span>Team seats</span>
+            <span class="text-tertiary">{{ usage()!.users.used }} / {{ usage()!.users.limit }}</span>
+          </div>
+          <div class="bar-track"><div class="bar-fill" [style.width.%]="percent(usage()!.users.used, usage()!.users.limit)"></div></div>
+        </div>
+
+        <div class="usage-item">
+          <div class="usage-head">
+            <span>Documents</span>
+            <span class="text-tertiary">{{ usage()!.documents.used }} / {{ usage()!.documents.limit }}</span>
+          </div>
+          <div class="bar-track"><div class="bar-fill" [style.width.%]="percent(usage()!.documents.used, usage()!.documents.limit)"></div></div>
+        </div>
+
+        <div class="usage-item">
+          <div class="usage-head">
+            <span>Questions today</span>
+            <span class="text-tertiary">{{ usage()!.questionsToday.used }} / {{ usage()!.questionsToday.limit }}</span>
+          </div>
+          <div class="bar-track"><div class="bar-fill" [style.width.%]="percent(usage()!.questionsToday.used, usage()!.questionsToday.limit)"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="plans-grid">
+      <div class="plan-card" [class.active]="usage()!.plan === 'FREE'">
+        <div class="plan-head">
+          <h3>Free</h3>
+          @if (usage()!.plan === 'FREE') { <span class="badge badge-info">Current</span> }
+        </div>
+        <p class="plan-price">$0<span>/month</span></p>
+        <ul class="plan-features">
+          <li><app-icon name="check" style="--icon-size: 14px" /> 3 team members</li>
+          <li><app-icon name="check" style="--icon-size: 14px" /> 10 documents</li>
+          <li><app-icon name="check" style="--icon-size: 14px" /> 20 questions / day</li>
+        </ul>
+        <button class="btn btn-secondary btn-block" [disabled]="usage()!.plan === 'FREE' || changingPlan()" (click)="changePlan('FREE')">
+          @if (usage()!.plan === 'FREE') { Current plan } @else { Downgrade }
+        </button>
+      </div>
+
+      <div class="plan-card highlight" [class.active]="usage()!.plan === 'PRO'">
+        <div class="plan-head">
+          <h3>Pro</h3>
+          @if (usage()!.plan === 'PRO') { <span class="badge badge-info">Current</span> }
+        </div>
+        <p class="plan-price">$49<span>/month</span></p>
+        <ul class="plan-features">
+          <li><app-icon name="check" style="--icon-size: 14px" /> 50 team members</li>
+          <li><app-icon name="check" style="--icon-size: 14px" /> 500 documents</li>
+          <li><app-icon name="check" style="--icon-size: 14px" /> 1,000 questions / day</li>
+          <li><app-icon name="check" style="--icon-size: 14px" /> Higher API rate limits</li>
+        </ul>
+        <button class="btn btn-primary btn-block" [disabled]="usage()!.plan === 'PRO' || changingPlan()" (click)="changePlan('PRO')">
+          @if (changingPlan()) {
+            <span class="spinner"></span>
+          } @else if (usage()!.plan === 'PRO') {
+            Current plan
+          } @else {
+            Upgrade to Pro
+          }
+        </button>
+      </div>
+    </div>
+  </div>
+}

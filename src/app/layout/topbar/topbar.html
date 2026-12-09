@@ -1,0 +1,48 @@
+<header class="topbar">
+  <div class="left">
+    <button class="btn-icon" (click)="toggleSidebar.emit()" aria-label="Toggle sidebar">
+      <app-icon name="menu" style="--icon-size: 18px" />
+    </button>
+    <h1 class="page-title">{{ pageTitle() }}</h1>
+  </div>
+
+  <div class="right">
+    <div class="search-wrap">
+      <app-icon name="search" style="--icon-size: 16px" />
+      <input class="search-input" type="text" placeholder="Search anything..." />
+    </div>
+
+    <button class="btn-icon" aria-label="Notifications">
+      <app-icon name="bell" style="--icon-size: 17px" />
+      <span class="dot"></span>
+    </button>
+
+    <div class="user-menu">
+      <button class="user-pill" (click)="toggleMenu()">
+        <span class="avatar">{{ initials() }}</span>
+        <span class="user-info">
+          <span class="user-name">{{ currentUser()?.email }}</span>
+          <span class="user-role">{{ currentUser()?.role }}</span>
+        </span>
+        <app-icon name="chevron-down" style="--icon-size: 14px" />
+      </button>
+
+      @if (menuOpen()) {
+        <div class="dropdown">
+          <button class="dropdown-item" (click)="goToTenantSettings()">
+            <app-icon name="settings" style="--icon-size: 15px" />
+            Tenant settings
+          </button>
+          <button class="dropdown-item danger" (click)="logout()">
+            <app-icon name="logout" style="--icon-size: 15px" />
+            Log out
+          </button>
+        </div>
+      }
+    </div>
+  </div>
+</header>
+
+@if (menuOpen()) {
+  <div class="menu-backdrop" (click)="closeMenu()"></div>
+}

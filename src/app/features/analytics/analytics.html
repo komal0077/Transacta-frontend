@@ -1,0 +1,99 @@
+@if (loading()) {
+  <div class="skeleton" style="height:320px"></div>
+} @else if (!data()) {
+  <div class="empty-state">
+    <div class="empty-icon"><app-icon name="analytics" style="--icon-size: 22px" /></div>
+    <h4>Could not load analytics</h4>
+  </div>
+} @else {
+  <div class="analytics-page">
+    <div class="card card-pad">
+      <div class="panel-header">
+        <div>
+          <h3>Questions per day</h3>
+          <span class="text-tertiary" style="font-size:12px">Last {{ data()!.windowDays }} days</span>
+        </div>
+      </div>
+      <div class="chart-wrap">
+        <app-chart [config]="chartConfig()" />
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="card card-pad">
+        <div class="panel-header">
+          <h3>Most-asked questions</h3>
+        </div>
+        @if (data()!.mostAskedQuestions.length === 0) {
+          <p class="text-tertiary" style="font-size:13px">No questions asked yet.</p>
+        } @else {
+          <div class="bar-list">
+            @for (q of data()!.mostAskedQuestions; track q.question) {
+              <div class="bar-row">
+                <span class="bar-label" [title]="q.question">{{ q.question }}</span>
+                <div class="bar-track">
+                  <div class="bar-fill" [style.width.%]="(q.count / maxTopCount()) * 100"></div>
+                </div>
+                <span class="bar-count">{{ q.count }}</span>
+              </div>
+            }
+          </div>
+        }
+      </div>
+
+      <div class="card card-pad">
+        <div class="panel-header">
+          <h3>Unanswered questions</h3>
+        </div>
+        @if (data()!.unansweredQuestions.length === 0) {
+          <div class="empty-state" style="padding: var(--space-6) 0">
+            <div class="empty-icon"><app-icon name="check-circle" style="--icon-size: 20px" /></div>
+            <h4>Nothing unanswered</h4>
+            <p>Every question so far found a relevant document.</p>
+          </div>
+        } @else {
+          <div class="bar-list">
+            @for (q of data()!.unansweredQuestions; track q.question) {
+              <div class="bar-row">
+                <span class="bar-label" [title]="q.question">{{ q.question }}</span>
+                <div class="bar-track">
+                  <div class="bar-fill danger" [style.width.%]="(q.count / maxUnansweredCount()) * 100"></div>
+                </div>
+                <span class="bar-count">{{ q.count }}</span>
+              </div>
+            }
+          </div>
+        }
+      </div>
+    </div>
+
+    <div class="card card-pad feedback-card">
+      <div class="panel-header">
+        <h3>Answer feedback</h3>
+      </div>
+      <div class="feedback-body">
+        <div class="feedback-stat">
+          <app-icon name="thumbs-up" style="--icon-size: 18px; color: var(--success-500)" />
+          <div>
+            <span class="feedback-value">{{ data()!.feedback.thumbsUp }}</span>
+            <span class="feedback-label">Thumbs up</span>
+          </div>
+        </div>
+        <div class="feedback-stat">
+          <app-icon name="thumbs-down" style="--icon-size: 18px; color: var(--danger-500)" />
+          <div>
+            <span class="feedback-value">{{ data()!.feedback.thumbsDown }}</span>
+            <span class="feedback-label">Thumbs down</span>
+          </div>
+        </div>
+        <div class="feedback-stat">
+          <app-icon name="analytics" style="--icon-size: 18px; color: var(--accent-400)" />
+          <div>
+            <span class="feedback-value">{{ feedbackPercent() !== null ? feedbackPercent() + '%' : '—' }}</span>
+            <span class="feedback-label">Positive ratio</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+}

@@ -1,0 +1,19 @@
+<div class="shell">
+  <div class="sidebar-slot" [class.mobile-open]="mobileOpen()">
+    <app-sidebar [collapsed]="collapsed()" />
+  </div>
+
+  @if (mobileOpen()) {
+    <div class="mobile-backdrop" (click)="closeMobile()"></div>
+  }
+
+  <div class="main-col">
+    <app-topbar (toggleSidebar)="toggleSidebar()" />
+    <main class="content">
+      <router-outlet />
+      <app-footer />
+    </main>
+  </div>
+</div>
+
+<app-toast-container />

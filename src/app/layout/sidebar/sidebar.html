@@ -1,0 +1,38 @@
+<aside class="sidebar" [class.collapsed]="collapsed()">
+  <div class="brand">
+    <div class="brand-mark">
+      <app-icon name="sparkle" style="--icon-size: 18px" />
+    </div>
+    @if (!collapsed()) {
+      <div class="brand-text">
+        <span class="brand-name">Transacta</span>
+        <span class="brand-sub">AI Knowledge Platform</span>
+      </div>
+    }
+  </div>
+
+  <nav class="nav">
+    @for (item of visibleItems; track item.route) {
+      <a
+        class="nav-item"
+        [routerLink]="item.route"
+        routerLinkActive="active"
+        [title]="collapsed() ? item.label : ''"
+      >
+        <app-icon [name]="item.icon" style="--icon-size: 18px" />
+        @if (!collapsed()) {
+          <span>{{ item.label }}</span>
+        }
+      </a>
+    }
+  </nav>
+
+  <div class="sidebar-footer">
+    <button class="nav-item logout-btn" (click)="logout()" [title]="collapsed() ? 'Log out' : ''">
+      <app-icon name="logout" style="--icon-size: 18px" />
+      @if (!collapsed()) {
+        <span>Log out</span>
+      }
+    </button>
+  </div>
+</aside>

@@ -1,0 +1,159 @@
+@if (loading()) {
+  <div class="skeleton-grid">
+    <div class="skeleton" style="height: 110px"></div>
+    <div class="skeleton" style="height: 110px"></div>
+    <div class="skeleton" style="height: 110px"></div>
+    <div class="skeleton" style="height: 110px"></div>
+  </div>
+} @else {
+  <div class="dash">
+    <!-- Stat cards -->
+    <div class="stat-grid">
+      <app-stat-card
+        label="Documents"
+        sublabel="Total uploaded"
+        icon="documents"
+        [value]="(usage()?.documents?.used ?? 0) + ' / ' + (usage()?.documents?.limit ?? 0)"
+      />
+      <app-stat-card
+        label="Questions today"
+        sublabel="Across your workspace"
+        icon="chat"
+        [value]="(usage()?.questionsToday?.used ?? 0) + ' / ' + (usage()?.questionsToday?.limit ?? 0)"
+      />
+      <app-stat-card
+        label="Team seats"
+        sublabel="Active members"
+        icon="users"
+        [value]="(usage()?.users?.used ?? 0) + ' / ' + (usage()?.users?.limit ?? 0)"
+      />
+      <app-stat-card
+        label="Plan"
+        sublabel="Current subscription"
+        icon="sparkle"
+        [value]="usage()?.plan ?? 'FREE'"
+      />
+    </div>
+
+    <!-- Main grid: chart + side panel -->
+    <div class="main-grid">
+      <div class="card card-pad chart-panel">
+        <div class="panel-header">
+          <div>
+            <h3>Questions overview</h3>
+            <span class="text-tertiary" style="font-size:12px">Last 30 days</span>
+          </div>
+          <div class="chip-group">
+            <span class="chip active">30D</span>
+          </div>
+        </div>
+
+        @if (analytics() && analytics()!.questionsPerDay.length > 0) {
+          <div class="chart-wrap">
+            <app-chart [config]="chartConfig()" />
+          </div>
+        } @else {
+          <div class="empty-state" style="padding: var(--space-10) 0">
+            <div class="empty-icon"><app-icon name="analytics" style="--icon-size: 22px" /></div>
+            <h4>No analytics yet</h4>
+            <p>{{ isAdmin() ? 'Ask a few questions to start seeing trends here.' : 'Analytics are visible to tenant admins.' }}</p>
+          </div>
+        }
+      </div>
+
+      <div class="card card-pad side-panel">
+        <div class="panel-header">
+          <h3>Document health</h3>
+        </div>
+
+        <div class="donut-row">
+          <div class="ring" [style.--pct.%]="usagePercent(readyCount(), documents().length || 1)">
+            <div class="ring-center">
+              <span class="ring-value">{{ documents().length }}</span>
+              <span class="ring-label">total</span>
+            </div>
+          </div>
+          <div class="ring-legend">
+            <div class="legend-item">
+              <span class="dot" style="background: var(--success-500)"></span>
+              <span>Ready</span>
+              <strong>{{ readyCount() }}</strong>
+            </div>
+            <div class="legend-item">
+              <span class="dot" style="background: var(--info-500)"></span>
+              <span>Processing</span>
+              <strong>{{ processingCount() }}</strong>
+            </div>
+            <div class="legend-item">
+              <span class="dot" style="background: var(--danger-500)"></span>
+              <span>Failed</span>
+              <strong>{{ documents().length - readyCount() - processingCount() }}</strong>
+            </div>
+          </div>
+        </div>
+
+        <a routerLink="/documents" class="btn btn-primary btn-block" style="margin-top: var(--space-5)">
+          <app-icon name="upload" style="--icon-size: 15px" />
+          Upload a document
+        </a>
+        <a routerLink="/chat" class="btn btn-secondary btn-block" style="margin-top: var(--space-2)">
+          <app-icon name="chat" style="--icon-size: 15px" />
+          Ask the assistant
+        </a>
+      </div>
+    </div>
+
+    <!-- Recent documents -->
+    <div class="card card-pad">
+      <div class="panel-header">
+        <h3>Recent documents</h3>
+        <a routerLink="/documents" class="btn-ghost btn btn-sm">View all</a>
+      </div>
+
+      @if (recentDocuments().length === 0) {
+        <div class="empty-state">
+          <div class="empty-icon"><app-icon name="file" style="--icon-size: 22px" /></div>
+          <h4>No documents yet</h4>
+          <p>Upload your first document to start building your knowledge base.</p>
+        </div>
+      } @else {
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Filename</th>
+                <th>Size</th>
+                <th>Status</th>
+                <th>Uploaded</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (doc of recentDocuments(); track doc.id) {
+                <tr
+                  class="doc-row"
+                  [class.openable]="doc.status === 'READY'"
+                  [title]="doc.status === 'READY' ? 'Open ' + doc.filename : ''"
+                  (click)="openDocument(doc)"
+                >
+                  <td>
+                    <div class="flex items-center gap-2">
+                      @if (openingDocumentId() === doc.id) {
+                        <span class="spinner" style="width:15px;height:15px;border-width:2px"></span>
+                      } @else {
+                        <app-icon name="file" style="--icon-size: 15px" />
+                      }
+                      <span>{{ doc.filename }}</span>
+                    </div>
+                  </td>
+                  <td class="text-secondary">{{ doc.sizeBytes | fileSize }}</td>
+                  <td><app-status-badge [status]="doc.status" /></td>
+                  <td class="text-secondary">{{ doc.createdAt | date: 'MMM d, y' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </div>
+  </div>
+}
